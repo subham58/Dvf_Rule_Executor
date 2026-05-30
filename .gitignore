@@ -5,3 +5,4 @@
 dist/
 dvf_comparator.egg-info/
 *.xlsx
+dvf_comparator/spark-jars/
