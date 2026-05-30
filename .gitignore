@@ -1,0 +1,7 @@
+/venv
+**/__pycache__/
+*.Identifier
+.env
+dist/
+dvf_comparator.egg-info/
+*.xlsx

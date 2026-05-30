@@ -1,0 +1,114 @@
+# ============================================================================
+# Configuration for DVF Rule Executor - Sample CBC Rule Comparison
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# List the Engine supported for this yml
+strategy: "SNOWFLAKE/SINGLESTORE"
+engine_supported: "spark,pandas"
+# ----------------------------------------------------------------------------
+
+# ----------------------------------------------------------------------------
+# The algorithm used for comparison.
+# Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+# This determines the type of logic that will be applied to source data.
+# ----------------------------------------------------------------------------
+algorithm: cbc
+
+# ----------------------------------------------------------------------------
+# Global threshold to apply when comparing numeric columns between sources.
+# If a column-specific threshold is not defined in `column_thresholds`,
+# this value will be used as the default allowable difference.
+# ----------------------------------------------------------------------------
+global_threshold: 0.09
+
+# ----------------------------------------------------------------------------
+# Define individual thresholds for specific columns.
+# These override the global threshold on a per-column basis.
+# The difference between corresponding values in source1 and source2
+# should not exceed the defined threshold.
+# ----------------------------------------------------------------------------
+column_thresholds:
+  open: 2.01    # Acceptable numeric difference for the 'coupon' column
+  high: 0.05     # Acceptable numeric difference for the 'price' column
+
+# ----------------------------------------------------------------------------
+# Source One (Primary) Data Configuration
+# ----------------------------------------------------------------------------
+source_one:
+  # Comma-separated list of columns to be validated for comparison.
+  columns:
+    compare_cols: "coupon,price"
+
+    # SQL query to extract data from source one. This can contain template
+    # variables that get replaced during runtime using default_values.
+    primary_key: "street_ticker"
+
+
+# ----------------------------------------------------------------------------
+# Source One Connection Configuration
+# Defines how to connect to the first database.
+# ----------------------------------------------------------------------------
+  connection:
+    type: SNOWFLAKE
+    # SQL query to extract data from source one. This can contain template
+    # variables that get replaced during runtime using default_values.
+    sql: SELECT street_ticker, coupon, price
+          FROM dvf_test.security_master_1
+
+    # Actual connection values required to connect to the source database.
+    # These are often filled from environment variables or secrets.
+    values:
+      user: your_user
+      account: your_account
+      database: your_database
+      role: your_role
+      warehouse: your_warehouse
+      password: your_password
+
+# ----------------------------------------------------------------------------
+# Source Two (Secondary) Data Configuration
+# Structure is identical to source_one_data.
+# ----------------------------------------------------------------------------
+source_two:
+  columns:
+    compare_cols: "coupon,price"
+
+    # SQL query to extract data from source one. This can contain template
+    # variables that get replaced during runtime using default_values.
+    primary_key: "street_ticker"
+
+# ----------------------------------------------------------------------------
+# Source Two Connection Configuration
+# ----------------------------------------------------------------------------
+  connection:
+    type: SINGLESTORE
+    sql: SELECT street_ticker, coupon, price
+        FROM admin.security_master_2
+    values:
+      user: ${source_two_user}
+      password: ${source_two_password}
+      database: ${source_two_database}
+      host: ${source_two_host}
+      port: ${source_two_port}
+
+# ----------------------------------------------------------------------------
+# Notification Settings
+# Used to send comparison results via email to the desired recipients.
+# ----------------------------------------------------------------------------
+notification_details:
+  # Email subject line.
+  subject: CBC Check Report Notification
+
+  # List of recipient email addresses.
+  recipients:
+    - subham.mohanty@geminisolutions.com
+
+# ----------------------------------------------------------------------------
+# SMTP Configuration for sending emails.
+# ----------------------------------------------------------------------------
+email_configuration:
+  smtp_server: geminisolutions-com.mail.protection.outlook.com
+  smtp_port: 25
+  from: dqa@geminisolutions.com
+

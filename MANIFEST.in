@@ -1,0 +1,8 @@
+# MANIFEST.in
+
+include README.md
+include requirements.txt
+recursive-include dvf_comparator/test_scripts *.sh *.py
+recursive-include dvf_comparator/sample_ymls *.yml
+recursive-include dvf_comparator/ssl_cert *.pem
+recursive-include dvf_comparator/spark-jars *.jar

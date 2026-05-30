@@ -1,0 +1,932 @@
+# ============================================================================
+# Configuration for DVF Rule Executor - Sample CBC Rule Comparison
+# ============================================================================
+
+RC_krd:
+  # ----------------------------------------------------------------------------
+  # List the Engine supported for this yml
+  strategy: "EXCEL/EXCEL"
+  engine_supported: "spark,pandas"
+  # ------------------------
+  # Attribution mapping
+  # ------------------------
+  attribution_mapping:
+    RC_krd: []
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    # coupon: 0.05    # Acceptable numeric difference for the 'coupon' column
+    krd_6m: 0.05
+    krd_2y: 0.05
+    krd_5y: 0.05
+    krd_10y: 0.05
+    krd_20y: 0.05
+    krd_30y: 0.05
+    # duration: 0.05
+  # ----------------------------------------------------------------------------
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "Isin"
+      compare_cols: "krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/wamco
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "Isin"
+      compare_cols: "krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/aladdin
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+  
+
+RC_Effective_Duration:
+  # ----------------------------------------------------------------------------
+  # List the Engine supported for this yml
+  strategy: "EXCEL/EXCEL"
+  engine_supported: "spark,pandas"
+  # ------------------------
+  # Attribution mapping
+  # ------------------------
+  attribution_mapping:
+    RC_Effective_Duration: [RC_krd]
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    effective_duration: 0.05
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "Isin"
+      compare_cols: "effective_duration"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/wamco
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "Isin"
+      compare_cols: "effective_duration"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/aladdin
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+
+
+RC_Convexitys:
+  # ----------------------------------------------------------------------------
+  # List the Engine supported for this yml
+  strategy: "EXCEL/EXCEL"
+  engine_supported: "spark,pandas"
+
+  # ------------------------
+  # Attribution mapping
+  # ------------------------
+  attribution_mapping:
+    RC_Convexitys: [RC_Effective_Duration]
+  # ----------------------------------------------------------------------------
+
+  col_mappings:
+    # 1 v 1 mapping exampple
+    - columns: [currency_src1, currency_src2]
+      mapping_ids: [M15, M16]
+    
+    # 2v2 mapping example
+    # 2v2 mapping example
+    - columns:
+        - [curr_rating_fitch_src1, curr_rating_fitch_src2]
+        - [currency_src1, currency_src2]
+      mapping_ids: [M18]
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    # coupon: 0.05    # Acceptable numeric difference for the 'coupon' column
+    # price: 0.05
+    convexity: 0.05
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "Isin"
+      compare_cols: "convexity"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/wamco
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "Isin"
+      compare_cols: "convexitys"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/aladdin
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+
+
+# RC_SecAnalytics:
+#   # ----------------------------------------------------------------------------
+#   # List the Engine supported for this yml
+#   strategy: "EXCEL/EXCEL"
+#   engine_supported: "spark,pandas"
+#   sec_reports: True
+#   sec_type: Security_Analytics
+
+#   # ------------------------
+#   # Attribution mapping
+#   # ------------------------
+#   attribution_mapping:
+#     RC_SecAnalytics: []
+#   # ----------------------------------------------------------------------------
+
+#   col_mappings:
+#     - [[swift_country_code_src1, swift_country_code_src2], [M1,M8]]
+
+#   # ----------------------------------------------------------------------------
+#   # The algorithm used for comparison.
+#   # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+#   # This determines the type of logic that will be applied to source data.
+#   # ----------------------------------------------------------------------------
+#   algorithm: cbc
+
+#   # ----------------------------------------------------------------------------
+#   # Global threshold to apply when comparing numeric columns between sources.
+#   # If a column-specific threshold is not defined in `column_thresholds`,
+#   # this value will be used as the default allowable difference.
+#   # ----------------------------------------------------------------------------
+#   global_threshold: 0.09
+
+#   # ----------------------------------------------------------------------------
+#   # Define individual thresholds for specific columns.
+#   # These override the global threshold on a per-column basis.
+#   # The difference between corresponding values in source1 and source2
+#   # should not exceed the defined threshold.
+#   column_thresholds:
+#     # coupon: 0.05    # Acceptable numeric difference for the 'coupon' column
+#     # price: 0.05
+#     maturity_date: 0
+#     last_trade_price: 1
+#     coupon: 0.1
+#     current_yield: 0.05
+#     effective_duration: 0.05
+#     convexity: 0.05
+#     krd_6m: 0.05
+#     krd_2y: 0.05
+#     krd_5y: 0.05
+#     krd_10y: 0.05
+#     krd_20y: 0.05
+#     krd_30y: 0.05
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # Source One (Primary) Data Configuration
+#   # ----------------------------------------------------------------------------
+#   source_one:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "maturity_date,currency,last_trade_price,coupon,current_yield,effective_duration,convexity,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+#       additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/wamco
+
+
+#   # ----------------------------------------------------------------------------
+#   # Source Two (Secondary) Data Configuration
+#   # Structure is identical to source_one_data.
+#   # ----------------------------------------------------------------------------
+#   source_two:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "maturity_date,currency,last_trade_price,coupon,current_yield,effective_duration,convexity,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+#       additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/aladdin
+
+#   # ----------------------------------------------------------------------------
+#   # Notification Settings
+#   # Used to send comparison results via email to the desired recipients.
+#   # ----------------------------------------------------------------------------
+#   notification_details:
+#     # List of recipient email addresses.
+#     recipients:
+#       - subham.mohanty@geminisolutions.com
+
+#   # ----------------------------------------------------------------------------
+#   # SMTP Configuration for sending emails.
+#   # ----------------------------------------------------------------------------
+#   email_configuration:
+#     smtp_server: smtp-hve.office365.com
+#     smtp_port: 587
+#     from: DQA@Geminisolutions.com
+
+  
+
+# RC_SecMaster:
+#   # ----------------------------------------------------------------------------
+#   # List the Engine supported for this yml
+#   strategy: "EXCEL/EXCEL"
+#   engine_supported: "spark,pandas"
+#   sec_reports: True
+#   sec_type: Security_Master
+
+#   # ------------------------
+#   # Attribution mapping
+#   # ------------------------
+#   attribution_mapping:
+#     RC_SecMaster: []
+#   # ----------------------------------------------------------------------------
+
+#   col_mappings:
+#     - [[currency_src1, currency_src2], [M1,M8]]
+
+#   # ----------------------------------------------------------------------------
+#   # The algorithm used for comparison.
+#   # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+#   # This determines the type of logic that will be applied to source data.
+#   # ----------------------------------------------------------------------------
+#   algorithm: cbc
+
+#   # ----------------------------------------------------------------------------
+#   # Global threshold to apply when comparing numeric columns between sources.
+#   # If a column-specific threshold is not defined in `column_thresholds`,
+#   # this value will be used as the default allowable difference.
+#   # ----------------------------------------------------------------------------
+#   global_threshold: 0.09
+
+#   # ----------------------------------------------------------------------------
+#   # Define individual thresholds for specific columns.
+#   # These override the global threshold on a per-column basis.
+#   # The difference between corresponding values in source1 and source2
+#   # should not exceed the defined threshold.
+#   column_thresholds:
+#     # coupon: 0.05    # Acceptable numeric difference for the 'coupon' column
+#     # price: 0.05
+#     maturity_date: 0
+#     coupon: 0.1
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # Source One (Primary) Data Configuration
+#   # ----------------------------------------------------------------------------
+#   source_one:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "maturity_date,currency,coupon"
+#       additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/wamco
+
+
+#   # ----------------------------------------------------------------------------
+#   # Source Two (Secondary) Data Configuration
+#   # Structure is identical to source_one_data.
+#   # ----------------------------------------------------------------------------
+#   source_two:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "maturity_date,currency,coupon"
+#       additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/aladdin
+
+#   # ----------------------------------------------------------------------------
+#   # Notification Settings
+#   # Used to send comparison results via email to the desired recipients.
+#   # ----------------------------------------------------------------------------
+#   notification_details:
+#     # List of recipient email addresses.
+#     recipients:
+#       - subham.mohanty@geminisolutions.com
+
+#   # ----------------------------------------------------------------------------
+#   # SMTP Configuration for sending emails.
+#   # ----------------------------------------------------------------------------
+#   email_configuration:
+#     smtp_server: smtp-hve.office365.com
+#     smtp_port: 587
+#     from: DQA@Geminisolutions.com
+
+
+
+# RC_Market_Data:
+#   # ----------------------------------------------------------------------------
+#   # List the Engine supported for this yml
+#   strategy: "EXCEL/EXCEL"
+#   engine_supported: "spark,pandas"
+#   sec_reports: True
+#   sec_type: Market_Data
+
+#   # ------------------------
+#   # Attribution mapping
+#   # ------------------------
+#   attribution_mapping:
+#     RC_Market_Data: []
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # The algorithm used for comparison.
+#   # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+#   # This determines the type of logic that will be applied to source data.
+#   # ----------------------------------------------------------------------------
+#   algorithm: cbc
+
+#   # ----------------------------------------------------------------------------
+#   # Global threshold to apply when comparing numeric columns between sources.
+#   # If a column-specific threshold is not defined in `column_thresholds`,
+#   # this value will be used as the default allowable difference.
+#   # ----------------------------------------------------------------------------
+#   global_threshold: 0.09
+
+#   # ----------------------------------------------------------------------------
+#   # Define individual thresholds for specific columns.
+#   # These override the global threshold on a per-column basis.
+#   # The difference between corresponding values in source1 and source2
+#   # should not exceed the defined threshold.
+#   column_thresholds:
+#     # coupon: 0.05    # Acceptable numeric difference for the 'coupon' column
+#     # price: 0.05
+#     maturity_date: 0
+#     coupon: 0.05
+#     current_yield: 0.05
+#     open: 0.1
+#     high: 0.1
+#     low: 0.1
+#     prev_close: 0.1
+#     last_trade_price: 0.1
+#     volume: 1
+#     value: 1
+#     52w_high: 0.1
+#     52w_low: 0.1
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # Source One (Primary) Data Configuration
+#   # ----------------------------------------------------------------------------
+#   source_one:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "maturity_date,coupon,current_yield,open,high,low,prev_close,last_trade_price,volume,value,52w_high,52w_low,curr_rating_fitch"
+#       additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/wamco
+
+
+#   # ----------------------------------------------------------------------------
+#   # Source Two (Secondary) Data Configuration
+#   # Structure is identical to source_one_data.
+#   # ----------------------------------------------------------------------------
+#   source_two:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "maturity_date,coupon,current_yield,open,high,low,prev_close,last_trade_price,volume,value,52w_high,52w_low,curr_rating_fitch"
+#       additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/aladdin
+
+#   # ----------------------------------------------------------------------------
+#   # Notification Settings
+#   # Used to send comparison results via email to the desired recipients.
+#   # ----------------------------------------------------------------------------
+#   notification_details:
+#     # List of recipient email addresses.
+#     recipients:
+#       - subham.mohanty@geminisolutions.com
+
+#   # ----------------------------------------------------------------------------
+#   # SMTP Configuration for sending emails.
+#   # ----------------------------------------------------------------------------
+#   email_configuration:
+#     smtp_server: smtp-hve.office365.com
+#     smtp_port: 587
+#     from: DQA@Geminisolutions.com
+
+
+
+# RC_Portfolio_Aggregation:
+#   # ----------------------------------------------------------------------------
+#   # List the Engine supported for this yml
+#   strategy: "EXCEL/EXCEL"
+#   engine_supported: "spark,pandas"
+#   sec_reports: True
+#   sec_type: Portfolio_Aggregation
+
+#   # ------------------------
+#   # Attribution mapping
+#   # ------------------------
+#   attribution_mapping:
+#     RC_Portfolio_Aggregation: []
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # The algorithm used for comparison.
+#   # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+#   # This determines the type of logic that will be applied to source data.
+#   # ----------------------------------------------------------------------------
+#   algorithm: cbc
+
+#   # ----------------------------------------------------------------------------
+#   # Global threshold to apply when comparing numeric columns between sources.
+#   # If a column-specific threshold is not defined in `column_thresholds`,
+#   # this value will be used as the default allowable difference.
+#   # ----------------------------------------------------------------------------
+#   global_threshold: 0.09
+
+#   # ----------------------------------------------------------------------------
+#   # Define individual thresholds for specific columns.
+#   # These override the global threshold on a per-column basis.
+#   # The difference between corresponding values in source1 and source2
+#   # should not exceed the defined threshold.
+#   column_thresholds:
+#     market_value_usd: 50
+#     current_yield: 0.06
+#     effective_duration: 0.05
+#     convexity: 0.05
+#     krd_6m: 0.01
+#     krd_2y: 0.05
+#     krd_5y: 0.05
+#     krd_10y: 0.05
+#     krd_20y: 0.05
+#     krd_30y: 0.05
+    
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # Source One (Primary) Data Configuration
+#   # ----------------------------------------------------------------------------
+#   source_one:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "currency,market_value_usd,current_yield,effective_duration,open,convexity,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+#       additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name,portfolio_type"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/wamco
+
+
+#   # ----------------------------------------------------------------------------
+#   # Source Two (Secondary) Data Configuration
+#   # Structure is identical to source_one_data.
+#   # ----------------------------------------------------------------------------
+#   source_two:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "currency,market_value_usd,current_yield,effective_duration,open,convexity,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+#       additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name,portfolio_type"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/aladdin
+
+#   # ----------------------------------------------------------------------------
+#   # Notification Settings
+#   # Used to send comparison results via email to the desired recipients.
+#   # ----------------------------------------------------------------------------
+#   notification_details:
+#     # List of recipient email addresses.
+#     recipients:
+#       - subham.mohanty@geminisolutions.com
+
+#   # ----------------------------------------------------------------------------
+#   # SMTP Configuration for sending emails.
+#   # ----------------------------------------------------------------------------
+#   email_configuration:
+#     smtp_server: smtp-hve.office365.com
+#     smtp_port: 587
+#     from: DQA@Geminisolutions.com
+
+
+
+# RC_Risk:
+#   # ----------------------------------------------------------------------------
+#   # List the Engine supported for this yml
+#   strategy: "EXCEL/EXCEL"
+#   engine_supported: "spark,pandas"
+#   sec_reports: True
+#   sec_type: Risk
+
+#   # ------------------------
+#   # Attribution mapping
+#   # ------------------------
+#   attribution_mapping:
+#     RC_Risk: []
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # The algorithm used for comparison.
+#   # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+#   # This determines the type of logic that will be applied to source data.
+#   # ----------------------------------------------------------------------------
+#   algorithm: cbc
+
+#   # ----------------------------------------------------------------------------
+#   # Global threshold to apply when comparing numeric columns between sources.
+#   # If a column-specific threshold is not defined in `column_thresholds`,
+#   # this value will be used as the default allowable difference.
+#   # ----------------------------------------------------------------------------
+#   global_threshold: 0.09
+
+#   # ----------------------------------------------------------------------------
+#   # Define individual thresholds for specific columns.
+#   # These override the global threshold on a per-column basis.
+#   # The difference between corresponding values in source1 and source2
+#   # should not exceed the defined threshold.
+#   column_thresholds:
+#     coupon: 0.05
+#     market_value_usd: 50
+    
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # Source One (Primary) Data Configuration
+#   # ----------------------------------------------------------------------------
+#   source_one:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "maturity_date,currency,coupon,market_value_usd"
+#       additional_cols: "Asset class,Security_type,security_status,security_name,exposure,portfolio_name,portfolio_type"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/wamco
+
+
+#   # ----------------------------------------------------------------------------
+#   # Source Two (Secondary) Data Configuration
+#   # Structure is identical to source_one_data.
+#   # ----------------------------------------------------------------------------
+#   source_two:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "maturity_date,currency,coupon,market_value_usd"
+#       additional_cols: "Asset class,Security_type,security_status,security_name,exposure,portfolio_name,portfolio_type"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/aladdin
+
+#   # ----------------------------------------------------------------------------
+#   # Notification Settings
+#   # Used to send comparison results via email to the desired recipients.
+#   # ----------------------------------------------------------------------------
+#   notification_details:
+#     # List of recipient email addresses.
+#     recipients:
+#       - subham.mohanty@geminisolutions.com
+
+#   # ----------------------------------------------------------------------------
+#   # SMTP Configuration for sending emails.
+#   # ----------------------------------------------------------------------------
+#   email_configuration:
+#     smtp_server: smtp-hve.office365.com
+#     smtp_port: 587
+#     from: DQA@Geminisolutions.com
+
+
+
+# RC_Position:
+#   # ----------------------------------------------------------------------------
+#   # List the Engine supported for this yml
+#   strategy: "EXCEL/EXCEL"
+#   engine_supported: "spark,pandas"
+#   sec_reports: True
+#   sec_type: Position
+
+#   # ------------------------
+#   # Attribution mapping
+#   # ------------------------
+#   attribution_mapping:
+#     RC_Position: []
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # The algorithm used for comparison.
+#   # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+#   # This determines the type of logic that will be applied to source data.
+#   # ----------------------------------------------------------------------------
+#   algorithm: cbc
+
+#   # ----------------------------------------------------------------------------
+#   # Global threshold to apply when comparing numeric columns between sources.
+#   # If a column-specific threshold is not defined in `column_thresholds`,
+#   # this value will be used as the default allowable difference.
+#   # ----------------------------------------------------------------------------
+#   global_threshold: 0.09
+
+#   # ----------------------------------------------------------------------------
+#   # Define individual thresholds for specific columns.
+#   # These override the global threshold on a per-column basis.
+#   # The difference between corresponding values in source1 and source2
+#   # should not exceed the defined threshold.
+#   column_thresholds:
+#     market_value_usd: 1
+    
+#   # ----------------------------------------------------------------------------
+
+#   # ----------------------------------------------------------------------------
+#   # Source One (Primary) Data Configuration
+#   # ----------------------------------------------------------------------------
+#   source_one:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "currency,market_value_usd,curr_rating_fitch"
+#       additional_cols: "Asset class,Security_type,security_status,security_name,exposure,portfolio_name"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/wamco
+
+
+#   # ----------------------------------------------------------------------------
+#   # Source Two (Secondary) Data Configuration
+#   # Structure is identical to source_one_data.
+#   # ----------------------------------------------------------------------------
+#   source_two:
+#     # Comma-separated list of columns to be validated for comparison.
+#     columns:
+#       primary_key: "Isin"
+#       compare_cols: "currency,market_value_usd,curr_rating_fitch"
+#       additional_cols: "Asset class,Security_type,security_status,security_name,exposure,portfolio_name"
+
+#     # Column(s) used as keys to match records between the two data sources.
+#     # Can be a single key or multiple comma-separated keys.
+    
+#     connection:
+#       type: EXCEL
+#       values:
+#         # Path to the Excel file containing the source data.
+#         secret_path: /v1/dvf_comparator/data/aladdin
+
+#   # ----------------------------------------------------------------------------
+#   # Notification Settings
+#   # Used to send comparison results via email to the desired recipients.
+#   # ----------------------------------------------------------------------------
+#   notification_details:
+#     # List of recipient email addresses.
+#     recipients:
+#       - subham.mohanty@geminisolutions.com
+
+#   # ----------------------------------------------------------------------------
+#   # SMTP Configuration for sending emails.
+#   # ----------------------------------------------------------------------------
+#   email_configuration:
+#     smtp_server: smtp-hve.office365.com
+#     smtp_port: 587
+#     from: DQA@Geminisolutions.com
+

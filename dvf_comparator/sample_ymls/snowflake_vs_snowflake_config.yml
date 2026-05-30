@@ -1,0 +1,472 @@
+# ============================================================================
+# Configuration for DVF Rule Executor - Sample CBC Rule Comparison
+# ============================================================================
+RC_krd:
+# ----------------------------------------------------------------------------
+# List the Engine supported for this yml
+  strategy: "SNOWFLAKE/SNOWFLAKE"
+  engine_supported: "snowpark,spark,pandas"
+  # ----------------------------------------------------------------------------
+
+  attribution_mapping:
+    RC_krd: []
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    # coupon: 0.08    # Acceptable numeric difference for the 'coupon' column
+    krd_6m: 0.05
+    krd_2y: 0.05
+    krd_5y: 0.05
+    krd_10y: 0.05
+    krd_20y: 0.05
+    krd_30y: 0.05
+  # ----------------------------------------------------------------------------
+
+  col_mappings:
+    - [[swift_country_code_src1, swift_country_code_src2], [M1]]
+    - [[pos_class_code_src1, comp_sec_type_code_src2], [M11]]
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "isin"
+      compare_cols: "krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+  # ----------------------------------------------------------------------------
+  # Source One Connection Configuration
+  # Defines how to connect to the first database.
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT isin,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y,"Asset Class",Security_type,market_value_usd,security_status,security_name,exposure from dvf_wam.wamco_sample_data
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    columns:
+      primary_key: "isin"
+      compare_cols: "krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two Connection Configuration
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT isin,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y,"Asset Class",Security_type,market_value_usd,security_status,security_name,exposure from dvf_wam.aladdin_sample_data
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+      # - Prakhar.Gupta@Geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+
+RC_Effective_Duration:
+# ----------------------------------------------------------------------------
+# List the Engine supported for this yml
+  strategy: "SNOWFLAKE/SNOWFLAKE"
+  engine_supported: "snowpark,spark,pandas"
+  # ----------------------------------------------------------------------------
+
+  attribution_mapping:
+    RC_Effective_Duration: [RC_krd]
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    # coupon: 0.08    # Acceptable numeric difference for the 'coupon' column
+    effective_duration: 0.05
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "isin"
+      compare_cols: "effective_duration"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+  # ----------------------------------------------------------------------------
+  # Source One Connection Configuration
+  # Defines how to connect to the first database.
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT isin,effective_duration,"Asset Class",Security_type,market_value_usd,security_status,security_name,exposure from dvf_wam.wamco_sample_data
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    columns:
+      primary_key: "isin"
+      compare_cols: "effective_duration"
+      additional_cols: "Asset class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two Connection Configuration
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT isin,effective_duration,"Asset Class",Security_type,market_value_usd,security_status,security_name,exposure from dvf_wam.aladdin_sample_data
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+      # - Prakhar.Gupta@Geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+
+
+RC_Convexitys:
+# ----------------------------------------------------------------------------
+# List the Engine supported for this yml
+  strategy: "SNOWFLAKE/SNOWFLAKE"
+  engine_supported: "snowpark,spark,pandas"
+  # ----------------------------------------------------------------------------
+
+  attribution_mapping:
+    RC_Convexitys: [RC_Effective_Duration]
+
+  col_mappings:
+    # 1 v 1 mapping exampple
+    - columns: [currency_src1, currency_src2]
+      mapping_ids: [M15, M16]
+    
+    # 2v2 mapping example
+    # 2v2 mapping example
+    - columns:
+        - [curr_rating_fitch_src1, curr_rating_fitch_src2]
+        - [currency_src1, currency_src2]
+      mapping_ids: [M18]
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    # coupon: 0.08    # Acceptable numeric difference for the 'coupon' column
+    convexity: 0.05
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "isin"
+      compare_cols: "convexity,currency,curr_rating_fitch"
+      additional_cols: "Asset_Class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+  # ----------------------------------------------------------------------------
+  # Source One Connection Configuration
+  # Defines how to connect to the first database.
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT isin,convexity,currency,curr_rating_fitch,"Asset Class" AS Asset_Class,Security_type,market_value_usd,security_status,security_name,exposure from dvf_wam.wamco_dummy_data
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    columns:
+      primary_key: "isin"
+      compare_cols: "convexity,currency,curr_rating_fitch"
+      additional_cols: "Asset_Class,Security_type,market_value_usd,security_status,security_name,exposure"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two Connection Configuration
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT isin,convexity,currency,curr_rating_fitch,"Asset Class" AS Asset_Class,Security_type,market_value_usd,security_status,security_name,exposure from dvf_wam.aladdin_dummy_data
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+      # - Prakhar.Gupta@Geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+
+
+
+RC_SecAnalytics:
+# ----------------------------------------------------------------------------
+# List the Engine supported for this yml
+  strategy: "SNOWFLAKE/SNOWFLAKE"
+  engine_supported: "snowpark,spark,pandas"
+  sec_reports: True
+  sec_type: Security_Analytics
+  # ----------------------------------------------------------------------------
+
+  attribution_mapping:
+    RC_SecAnalytics: []
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    # coupon: 0.08    # Acceptable numeric difference for the 'coupon' column
+    maturity_date: 0
+    last_trade_price: 1
+    coupon: 0.1
+    current_yield: 0.05
+    effective_duration: 0.05
+    convexity: 0.05
+    krd_6m: 0.05
+    krd_2y: 0.05
+    krd_5y: 0.05
+    krd_10y: 0.05
+    krd_20y: 0.05
+    krd_30y: 0.05
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "isin"
+      compare_cols: "maturity_date,currency,last_trade_price,coupon,current_yield,effective_duration,convexity,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+      additional_cols: "Asset_Class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+  # ----------------------------------------------------------------------------
+  # Source One Connection Configuration
+  # Defines how to connect to the first database.
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT isin,maturity_date,currency,last_trade_price,coupon,current_yield,effective_duration,convexity,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y,"Asset Class" AS Asset_Class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name from dvf_wam.wamco_dummy_data
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    columns:
+      primary_key: "isin"
+      compare_cols: "maturity_date,currency,last_trade_price,coupon,current_yield,effective_duration,convexity,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y"
+      additional_cols: "Asset_Class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two Connection Configuration
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT isin,maturity_date,currency,last_trade_price,coupon,current_yield,effective_duration,convexity,krd_6m,krd_2y,krd_5y,krd_10y,krd_20y,krd_30y,"Asset Class" AS Asset_Class,Security_type,market_value_usd,security_status,security_name,exposure,portfolio_name from dvf_wam.aladdin_dummy_data
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+      # - Prakhar.Gupta@Geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+

@@ -1,0 +1,298 @@
+# ============================================================================
+# Configuration for DVF Rule Executor - Sample CBC Rule Comparison
+# ============================================================================
+
+
+
+RC_CouponPrice:
+  # ----------------------------------------------------------------------------
+  # List the Engine supported for this yml
+  strategy: "EXCEL/EXCEL"
+  engine_supported: "spark,pandas"
+  # ------------------------
+  # Attribution mapping
+  # ------------------------
+  attribution_mapping:
+    RC_CouponPrice: []
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    coupon: 0.07    # Acceptable numeric difference for the 'coupon' column
+    price: 0.08
+    # duration: 0.05
+  # ----------------------------------------------------------------------------
+  col_mappings:
+    - [[swift_country_code_src1, swift_country_code_src2], [M1,M8]]
+    - [[pos_class_code_src1, comp_sec_type_code_src2], [M11]]
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "coupon,price"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/excel_src1
+    
+    col_mappings:
+      - columns:
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "coupon,price"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/excel_src2
+        dtype_convertors:
+          currency_settlement: string
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: geminisolutions-com.mail.protection.outlook.com
+    smtp_port: 25
+    from: dqa@geminisolutions.com
+  
+
+RC_Duration:
+  # ----------------------------------------------------------------------------
+  # List the Engine supported for this yml
+  strategy: "EXCEL/EXCEL"
+  engine_supported: "spark,pandas"
+
+  # ------------------------
+  # Attribution mapping
+  # ------------------------
+  attribution_mapping:
+    RC_Duration: [RC_CouponPrice]
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    # coupon: 0.05    # Acceptable numeric difference for the 'coupon' column
+    # price: 0.05
+    duration: 0.04
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "duration"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/excel_src1
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "duration"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/excel_src2
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: geminisolutions-com.mail.protection.outlook.com
+    smtp_port: 25
+    from: dqa@geminisolutions.com
+
+
+RC_Convexity:
+  # ----------------------------------------------------------------------------
+  # List the Engine supported for this yml
+  strategy: "EXCEL/EXCEL"
+  engine_supported: "spark,pandas"
+  # ------------------------
+  # Attribution mapping
+  # ------------------------
+  attribution_mapping:
+    RC_Convexity: [RC_Duration]
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    convexity: 0.03
+    # duration: 0.05
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "convexity"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/excel_src1
+
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "convexity"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+    # Column(s) used as keys to match records between the two data sources.
+    # Can be a single key or multiple comma-separated keys.
+    
+    connection:
+      type: EXCEL
+      values:
+        # Path to the Excel file containing the source data.
+        secret_path: /v1/dvf_comparator/data/excel_src2
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: geminisolutions-com.mail.protection.outlook.com
+    smtp_port: 25
+    from: dqa@geminisolutions.com
+
+

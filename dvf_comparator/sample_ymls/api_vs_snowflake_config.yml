@@ -1,0 +1,322 @@
+# ============================================================================
+# Configuration for DVF Rule Executor - Sample CBC Rule Comparison
+# ============================================================================
+
+RC_CouponPrice:
+  # ----------------------------------------------------------------------------
+  # List the Engine supported for this yml
+  strategy: "SNOWFLAKE/API"
+  engine_supported: "spark,pandas"
+  # ----------------------------------------------------------------------------
+  attribution_mapping:
+      RC_CouponPrice: []
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    coupon: 0.05    # Acceptable numeric difference for the 'coupon' column
+    price: 0.07
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "coupon,price"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+
+  # ----------------------------------------------------------------------------
+  # Source One Connection Configuration
+  # Defines how to connect to the first database.
+  # ----------------------------------------------------------------------------
+    connection:
+      type: API
+      values:
+        secret_path: "/v1/dvf_comparator/data/api"
+        method: GET
+        pagination: False
+        keys: "data.api_data"
+        pagination_config:         
+          page_param: "page"
+          size_param: "size"
+          size: 200
+          start: 1
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "coupon,price"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+  # ----------------------------------------------------------------------------
+  # Source Two Connection Configuration
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source TWO. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT street_ticker, coupon, price, security_sector, currency_issue, issuer_type
+            FROM dvf_test.security_master_2
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+
+
+
+RC_Duration:
+  # ----------------------------------------------------------------------------
+  # List the Engine supported for this yml
+  strategy: "SNOWFLAKE/API"
+  engine_supported: "spark,pandas"
+  # ----------------------------------------------------------------------------
+  attribution_mapping:
+      RC_Duration: [RC_CouponPrice]
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    duration: 0.08
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "duration"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+
+  # ----------------------------------------------------------------------------
+  # Source One Connection Configuration
+  # Defines how to connect to the first database.
+  # ----------------------------------------------------------------------------
+    connection:
+      type: API
+      values:
+        secret_path: "/v1/dvf_comparator/data/api"
+        method: GET
+        pagination: False
+        keys: "data.api_data"
+        pagination_config:         
+          page_param: "page"
+          size_param: "size"
+          size: 200
+          start: 1
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "duration"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+  # ----------------------------------------------------------------------------
+  # Source Two Connection Configuration
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source two. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT street_ticker, duration, security_sector, currency_issue, issuer_type
+            FROM dvf_test.security_master_2
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+
+
+
+RC_Convexity:
+  # ----------------------------------------------------------------------------
+  # List the Engine supported for this yml
+  strategy: "SNOWFLAKE/API"
+  engine_supported: "spark,pandas"
+  # ----------------------------------------------------------------------------
+  attribution_mapping:
+      RC_Convexity: [RC_Duration]
+  # ----------------------------------------------------------------------------
+  # The algorithm used for comparison.
+  # Supported values: cbc (Column-Based Comparison), null_check, threshold_check, etc.
+  # This determines the type of logic that will be applied to source data.
+  # ----------------------------------------------------------------------------
+  algorithm: cbc
+
+  # ----------------------------------------------------------------------------
+  # Global threshold to apply when comparing numeric columns between sources.
+  # If a column-specific threshold is not defined in `column_thresholds`,
+  # this value will be used as the default allowable difference.
+  # ----------------------------------------------------------------------------
+  global_threshold: 0.09
+
+  # ----------------------------------------------------------------------------
+  # Define individual thresholds for specific columns.
+  # These override the global threshold on a per-column basis.
+  # The difference between corresponding values in source1 and source2
+  # should not exceed the defined threshold.
+  column_thresholds:
+    convexity: 0.03
+  # ----------------------------------------------------------------------------
+
+  # ----------------------------------------------------------------------------
+  # Source One (Primary) Data Configuration
+  # ----------------------------------------------------------------------------
+  source_one:
+    # Comma-separated list of columns to be validated for comparison.
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "convexity"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+      # SQL query to extract data from source one. This can contain template
+      # variables that get replaced during runtime using default_values.
+
+
+  # ----------------------------------------------------------------------------
+  # Source One Connection Configuration
+  # Defines how to connect to the first database.
+  # ----------------------------------------------------------------------------
+    connection:
+      type: API
+      values:
+        secret_path: "/v1/dvf_comparator/data/api"
+        method: GET
+        pagination: False
+        keys: "data.api_data"
+        pagination_config:         
+          page_param: "page"
+          size_param: "size"
+          size: 200
+          start: 1
+
+  # ----------------------------------------------------------------------------
+  # Source Two (Secondary) Data Configuration
+  # Structure is identical to source_one_data.
+  # ----------------------------------------------------------------------------
+  source_two:
+    columns:
+      primary_key: "street_ticker"
+      compare_cols: "convexity"
+      additional_cols: "security_sector,currency_issue,issuer_type"
+
+  # ----------------------------------------------------------------------------
+  # Source Two Connection Configuration
+  # ----------------------------------------------------------------------------
+    connection:
+      type: SNOWFLAKE
+      # SQL query to extract data from source two. This can contain template
+      # variables that get replaced during runtime using default_values.
+      sql: SELECT street_ticker, convexity, security_sector, currency_issue, issuer_type
+            FROM dvf_test.security_master_2
+
+      # Actual connection values required to connect to the source database.
+      # These are often filled from environment variables or secrets.
+      values:
+        secret_path: /v1/dvf_comparator/data/snowflake
+
+  # ----------------------------------------------------------------------------
+  # Notification Settings
+  # Used to send comparison results via email to the desired recipients.
+  # ----------------------------------------------------------------------------
+  notification_details:
+    # List of recipient email addresses.
+    recipients:
+      - subham.mohanty@geminisolutions.com
+
+  # ----------------------------------------------------------------------------
+  # SMTP Configuration for sending emails.
+  # ----------------------------------------------------------------------------
+  email_configuration:
+    smtp_server: smtp-hve.office365.com
+    smtp_port: 587
+    from: DQA@Geminisolutions.com
+
